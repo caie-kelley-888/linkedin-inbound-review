@@ -19,8 +19,11 @@ evaluator pass of the loop.
 - **Only newer-than-watermark** messages were assessed; each view stopped once it hit
   older messages. Boundary-day items were checked with the UTC/local offset in mind.
 - **History untouched.** No existing row, `Signal`, or `Notes` was modified.
-- **Watermark advanced** to the current run time at the end.
-- **Idempotent.** An immediate re-run would flag nothing new.
+- **Watermark advanced** to the run *start* time at the end (not the finish time).
+- **No duplicate rows.** Each new row's thread link was checked against existing
+  rows before appending.
+- **Idempotent.** An immediate re-run would flag nothing new (beyond messages that
+  arrived during the sweep itself).
 
 ## Calibration applied
 
