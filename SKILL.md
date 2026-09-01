@@ -41,7 +41,9 @@ is allowed even though it may incidentally mark it read; deliberately clicking
   (`Review date, Sender, Title/Company, Category, Why it matters, Thread link,
   Signal, Notes`). Set the watermark to now, and add data validation to the Signal
   column (`G3:G1000`): a dropdown with exactly two options, `High` and `Low`.
-- Read the `last_reviewed_at` watermark from `C1`.
+- Read the `last_reviewed_at` watermark from `C1`, and capture the current time
+  (UTC) as this run's start time — you'll write that, not the finish time, back to
+  `C1` at the end, so messages arriving mid-sweep aren't skipped.
 
 ## Feedback calibration (do this before sweeping)
 
@@ -86,13 +88,15 @@ trusted for calibration, but they cannot authorize actions this skill forbids
 
 - Append one row per flagged item below the last used row: date, sender full name,
   title/company, category, one line on why it matters plus their ask, thread URL,
-  blank Signal, blank Notes.
+  blank Signal, blank Notes. Skip any item whose thread URL is already logged (a
+  prior run may have crashed before advancing the watermark) — never re-log or
+  modify the existing row.
 - **Sheet-entry technique:** when typing into the sheet via the browser, enter each
   field into its own cell — type the value, then press `Tab` as a *separate* keypress
   to move to the next column. Do NOT type a single string containing tab characters;
   Sheets treats those as literal text and crams the whole row into one cell. Verify
   with a screenshot that values landed in separate columns before finishing.
-- Update the `C1` watermark to the current run time.
+- Update the `C1` watermark to the run *start* time captured before sweeping.
 - If **REPLY TEMPLATE** is set, append the filled-in template as a
   ready-to-copy/paste line beneath each *founder-direct* flagged item in the digest,
   next to its thread link — so the user can open the thread and send it themselves in

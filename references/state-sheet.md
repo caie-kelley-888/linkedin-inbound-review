@@ -23,8 +23,20 @@ now, and add the `High`/`Low` validation to `G3:G1000`.
 - Only assess messages strictly newer than the watermark.
 - LinkedIn shows **local time**; the watermark is **UTC**. Convert at the boundary
   day so you don't drop or double-count messages sent near the cutoff.
-- At the end of a successful run, set `C1` to the current run time. This makes runs
-  idempotent: an immediate re-run finds nothing new.
+- **Capture the run start time (UTC) before sweeping.** At the end of a successful
+  run, set `C1` to that start time — not the finish time. A message that arrives
+  mid-sweep in a view you've already passed would otherwise fall between the two
+  timestamps and never be assessed. With the start-time watermark it simply gets
+  picked up next run. This keeps runs idempotent: an immediate re-run finds nothing
+  new except anything that arrived during the sweep, which is exactly right.
+
+## Duplicate protection
+
+If a run crashes after logging rows but before advancing `C1`, the next run will
+re-assess the same window. Before appending a row, check its thread link against the
+`Thread link` column of existing rows; if it's already logged, skip the append (do
+not re-log or touch the existing row) but still count it in the digest as previously
+flagged. This makes interrupted runs safe to just re-run.
 
 ## Never mutate history
 
